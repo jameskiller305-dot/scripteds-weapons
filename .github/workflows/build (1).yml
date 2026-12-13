@@ -1,0 +1,41 @@
+name: Build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -o -q Scripted-weapons.zip -d project
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: project/plugin/pom.xml
+      - name: Build plugin
+        run: |
+          for i in 1 2 3 4; do
+            mvn -B package -f project/plugin/pom.xml && exit 0
+            sleep 90
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoidTierArsenal-plugin
+          path: project/plugin/target/VoidTierArsenal-*.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoidTierArsenal-resourcepack
+          path: project/resourcepack/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoidTierArsenal-bedrock-pack
+          path: project/geyser/resourcepack/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoidTierArsenal-geyser-mappings
+          path: project/geyser/mappings/
